@@ -211,7 +211,11 @@ echo "Switching to mode $MODE, MASTER=${MASTER}, TG: $TG, URL: $URL, PORT: $PORT
 
 if [[ "$MODE" == "D-STAR" ]]; then
     if [[ "${TG: -1}" == "D" ]]; then
-        TG="${TG%#}E"  # Remove the last character (D) and append E
+        TG="${TG%?}E"  # Remove the last character (D) and append E
+    elif [[ "$TG" =~ ^[0-9]{3}(0[1-9]|1[0-9]|2[0-6])$ ]]; then
+        # Two-digit module number: 01-26 = A-Z, since DTMF has no keys for E to Z and a trailing D means echo
+        MODULES=ABCDEFGHIJKLMNOPQRSTUVWXYZ
+        TG="${TG:0:3}${MODULES:10#${TG:3}-1:1}"
     fi
     TG="${TYPE}${TG}L"  # Always prepend $TYPE (REF, XLX, ...) and append L for D-STAR
 fi
